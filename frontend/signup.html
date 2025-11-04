@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signup | Apna Parivar</title>
+
+  <style>
+    /* ====== Apna Parivar Warm Theme ====== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: linear-gradient(135deg, #fffaf3, #ffe8d6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+    }
+
+    /* ====== Signup Card ====== */
+    .signup-container {
+      background: #fffdf9;
+      border-radius: 25px;
+      box-shadow: 0 10px 30px rgba(255, 125, 54, 0.25);
+      width: 420px;
+      padding: 45px 35px;
+      text-align: center;
+      animation: fadeIn 1.2s ease;
+      transition: all 0.3s ease;
+    }
+
+    .signup-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 35px rgba(255, 61, 0, 0.3);
+    }
+
+    .signup-container h1 {
+      font-size: 2.3rem;
+      color: #ff7b54;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    .signup-container h2 {
+      font-size: 1.4rem;
+      color: #ff3d00;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .signup-container p {
+      color: #555;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    /* ====== Select Field ====== */
+    .input-field {
+      width: 100%;
+      padding: 0.9rem;
+      margin: 1rem 0;
+      border: 2px solid #ffc9a1;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.3s;
+      background-color: #fffaf3;
+    }
+
+    .input-field:focus {
+      border-color: #ff7b54;
+      box-shadow: 0 0 8px rgba(255, 125, 54, 0.4);
+    }
+
+    /* ====== Google Button ====== */
+    .google-btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(135deg, #ff7b54, #ff3d00);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(255, 61, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .google-btn:hover {
+      background: linear-gradient(135deg, #ff5722, #ff7b54);
+      transform: scale(1.04);
+      box-shadow: 0 8px 20px rgba(255, 61, 0, 0.4);
+    }
+
+    /* ====== Status & Redirect ====== */
+    .status-text {
+      margin-top: 1rem;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .redirect-text {
+      margin-top: 1.2rem;
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    .redirect-text a {
+      color: #ff3d00;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .redirect-text a:hover {
+      text-decoration: underline;
+    }
+
+    /* ====== Animation ====== */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ====== Responsive ====== */
+    @media (max-width: 768px) {
+      .signup-container {
+        width: 90%;
+        padding: 35px 25px;
+      }
+
+      .signup-container h1 {
+        font-size: 2rem;
+      }
+
+      .signup-container h2 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="signup-container">
+    <h1>👨‍👩‍👧‍👦 Apna Parivar</h1>
+    <h2>Signup Portal</h2>
+    <p>Select your role and sign up securely using Google</p>
+
+    <select id="roleSelect" class="input-field">
+      <option value="" disabled selected>Select Role</option>
+      <option value="superadmin">Super Admin</option>
+      <option value="admin">Admin</option>
+      <option value="viewer">Viewer</option>
+    </select>
+
+    <button id="googleSignup" class="google-btn">Sign up with Google</button>
+    <p id="signupStatus" class="status-text"></p>
+
+    <p class="redirect-text">
+      Already have an account? <a href="login.html">Login here</a>
+    </p>
+  </div>
+
+  <script type="module">
+    // ====== Firebase Signup Logic ======
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
+    import { getFirestore, setDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js";
+
+    // 🔹 Replace with your Firebase Config
+   const firebaseConfig = {
+  apiKey: "AIzaSyCN2hYYYGj92dj9AVgioCU2Q7DfjkAov3E",
+  authDomain: "apna-parivar-e36b6.firebaseapp.com",
+  projectId: "apna-parivar-e36b6",
+  storageBucket: "apna-parivar-e36b6.firebasestorage.app",
+  messagingSenderId: "391965343885",
+  appId: "1:391965343885:web:35538f74afe72fa674e2c4",
+  measurementId: "G-HB0HP4VQWS"
+};
+
+    // 🔹 Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    const db = getFirestore(app);
+
+    const googleSignup = document.getElementById("googleSignup");
+    const signupStatus = document.getElementById("signupStatus");
+    const roleSelect = document.getElementById("roleSelect");
+
+    googleSignup.addEventListener("click", async () => {
+      const selectedRole = roleSelect.value;
+      if (!selectedRole) {
+        signupStatus.textContent = "⚠️ Please select a role first.";
+        signupStatus.style.color = "#ff7b54";
+        return;
+      }
+
+      try {
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+
+        const joinedDate = new Date();
+        const nextYear = new Date(joinedDate);
+        nextYear.setFullYear(joinedDate.getFullYear() + 1);
+
+        await setDoc(doc(db, "users", user.email), {
+          name: user.displayName,
+          email: user.email,
+          role: selectedRole,
+          joinedOn: joinedDate.toISOString(),
+          paymentDue: nextYear.toISOString(),
+          paid: false,
+          createdAt: serverTimestamp()
+        });
+
+        if (selectedRole === "superadmin") {
+          await setDoc(doc(db, "superadmins", user.email), {
+            name: user.displayName,
+            email: user.email,
+            allAdmins: [],
+            allViewers: [],
+            paymentsCollected: []
+          });
+        } else if (selectedRole === "admin") {
+          await setDoc(doc(db, "admins", user.email), {
+            name: user.displayName,
+            email: user.email
+          });
+        } else if (selectedRole === "viewer") {
+          await setDoc(doc(db, "viewers", user.email), {
+            name: user.displayName,
+            email: user.email
+          });
+        }
+
+        signupStatus.textContent = "✅ Account created successfully!";
+        signupStatus.style.color = "green";
+        setTimeout(() => (window.location.href = "login.html"), 2000);
+      } catch (error) {
+        console.error(error);
+        signupStatus.textContent = "❌ Signup failed: " + error.message;
+        signupStatus.style.color = "red";
+      }
+    });
+  </script>
+</body>
+</html>

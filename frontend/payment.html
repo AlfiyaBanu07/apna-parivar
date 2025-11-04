@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Portal | Apna Parivar</title>
+  <style>
+    body {font-family:"Poppins",sans-serif;background:linear-gradient(180deg,#fff3eb,#ffd7b5);display:flex;justify-content:center;align-items:center;height:100vh;}
+    .payment-box {background:#fff;padding:2rem;border-radius:14px;box-shadow:0 6px 16px rgba(255,112,67,0.15);text-align:center;width:350px;}
+    h2 {color:#e85a2c;}
+    input,select {width:100%;margin:0.5rem 0;padding:0.7rem;border:1px solid #ffbc8b;border-radius:8px;}
+    button {background:linear-gradient(135deg,#ff8c42,#ff5e00);color:#fff;border:none;padding:0.8rem 1.6rem;border-radius:8px;cursor:pointer;font-weight:500;}
+    button:hover{opacity:0.9;}
+  </style>
+</head>
+<body>
+  <div class="payment-box">
+    <h2>💳 Family Payment</h2>
+    <p>Free for first year — ₹500/year after that.</p>
+    <input id="familyName" placeholder="Enter Family Name">
+    <select id="plan"><option value="Free (1st Year)">Free (1st Year)</option><option value="Paid">Paid - ₹500</option></select>
+    <button id="updatePay">Update Payment</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, updateDoc, doc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCN2hYYYGj92dj9AVgioCU2Q7DfjkAov3E",
+      authDomain: "apna-parivar-e36b6.firebaseapp.com",
+      projectId: "apna-parivar-e36b6",
+      storageBucket: "apna-parivar-e36b6.firebasestorage.app",
+      messagingSenderId: "391965343885",
+      appId: "1:391965343885:web:35538f74afe72fa674e2c4"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.getElementById("updatePay").addEventListener("click", async()=>{
+      const name=document.getElementById("familyName").value.trim();
+      const plan=document.getElementById("plan").value;
+      if(!name)return alert("Enter family name!");
+      const q=await getDocs(collection(db,"families"));
+      let found=false;
+      for(const d of q.docs){
+        const f=d.data();
+        if(f.name.toLowerCase()===name.toLowerCase()){
+          await updateDoc(doc(db,"families",d.id),{payment:plan});
+          found=true;break;
+        }
+      }
+      alert(found?"✅ Payment Updated!":"❌ Family not found!");
+    });
+  </script>
+</body>
+</html>

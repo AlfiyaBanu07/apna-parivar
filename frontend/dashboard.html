@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard - ApnaParivar</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>ApnaParivar Dashboard</h1>
+  <div id="user-info"></div>
+  <button id="logoutBtn">Logout</button>
+</header>
+
+<main>
+  <div id="admin-panel" style="display:none">
+    <a href="add_member.html" class="btn">Add Member</a>
+    <button id="addAdminBtn" class="btn">Add Admin</button>
+  </div>
+
+  <section id="members-container"></section>
+</main>
+
+<script type="module">
+import { auth, logout } from "./firebase.js";
+
+const userEmail = localStorage.getItem("userEmail");
+const token = localStorage.getItem("token");
+
+document.getElementById("user-info").innerText = userEmail;
+document.getElementById("logoutBtn").addEventListener("click", logout);
+
+// Fetch role from backend
+const res = await fetch(`http://localhost:5000/getRole?email=${userEmail}`);
+const data = await res.json();
+
+if(["admin1","admin2","admin3"].includes(data.role)) {
+  document.getElementById("admin-panel").style.display = "block";
+}
+
+// Load members
+const members = await (await fetch(`http://localhost:5000/members`)).json();
+const container = document.getElementById("members-container");
+container.innerHTML = members.map(m => `
+  <div class="member-card">
+    <img src="${m.photo || 'https://via.placeholder.com/80'}">
+    <h3>${m.name}</h3>
+    <p>${m.relation}</p>
+  </div>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add Member - ApnaParivar</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<h2>Add Family Member</h2>
+
+<form id="addForm">
+  <label>Name</label>
+  <input type="text" id="name" required>
+  <label>Relation</label>
+  <input type="text" id="relation">
+  <label>Photo URL</label>
+  <input type="text" id="photo">
+
+  <div id="customFields"></div>
+  <button type="button" id="addFieldBtn">Add Custom Field</button>
+  <br><br>
+  <button type="submit">Submit</button>
+</form>
+
+<script type="module">
+const BACKEND_URL = "http://localhost:5000";
+const token = localStorage.getItem("token");
+let customCount = 0;
+
+document.getElementById("addFieldBtn").addEventListener("click", () => {
+  if(customCount >= 10) return alert("Maximum 10 fields");
+  customCount++;
+  const div = document.createElement("div");
+  div.innerHTML = `<label>Custom Field ${customCount}</label><input type="text" class="custom">`;
+  document.getElementById("customFields").appendChild(div);
+});
+
+document.getElementById("addForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const fields = [...document.querySelectorAll(".custom")].map(x => x.value);
+  const payload = {
+    name: name.value,
+    relation: relation.value,
+    photo: photo.value,
+    customFields: fields
+  };
+  await fetch(`${BACKEND_URL}/addMember`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+    body: JSON.stringify(payload)
+  });
+  alert("Member added");
+});
+</script>
+</body>
+</html>

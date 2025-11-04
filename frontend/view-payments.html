@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Payment Records | Apna Parivar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard-body">
+  <header>
+    <h1>💰 Family Payment Records</h1>
+    <a href="superadmin-dashboard.html" class="btn-primary">⬅ Back to Dashboard</a>
+  </header>
+
+  <section class="card">
+    <h3>📊 All Family Payments</h3>
+    <p>Track completed, pending, or upcoming renewals.</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Family Name</th>
+          <th>Admin</th>
+          <th>Amount (₹)</th>
+          <th>Payment Method</th>
+          <th>Paid Date</th>
+          <th>Next Due</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Sharma Family</td>
+          <td>Ramesh Sharma</td>
+          <td>1500</td>
+          <td>UPI</td>
+          <td>01 Nov 2024</td>
+          <td>01 Nov 2025</td>
+          <td><span class="status paid">Paid ✅</span></td>
+        </tr>
+        <tr>
+          <td>Kumar Family</td>
+          <td>Anil Kumar</td>
+          <td>1500</td>
+          <td>Credit Card</td>
+          <td>12 Dec 2024</td>
+          <td>12 Dec 2025</td>
+          <td><span class="status renewal">Due Soon ⚠️</span></td>
+        </tr>
+        <tr>
+          <td>Reddy Family</td>
+          <td>Suma Reddy</td>
+          <td>0</td>
+          <td>–</td>
+          <td>–</td>
+          <td>10 Jan 2025</td>
+          <td><span class="status pending">Pending ❌</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</body>
+</html>

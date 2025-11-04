@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apna Parivar | Admin Dashboard</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+    body { display: flex; min-height: 100vh; background-color: #f8f8f8; }
+    .sidebar { width: 250px; background: #ff6b00; color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+    .sidebar h2 { text-align: center; margin-bottom: 30px; font-weight: 600; }
+    .sidebar ul { list-style: none; }
+    .sidebar ul li { padding: 12px; border-radius: 8px; cursor: pointer; transition: background 0.3s; }
+    .sidebar ul li:hover, .sidebar ul li.active { background: #e65c00; }
+    .sidebar ul li a { text-decoration: none; color: #fff; display: block; }
+    .main-content { flex: 1; padding: 20px; }
+    .topbar { background: #fff; padding: 15px 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .topbar h1 { color: #ff6b00; font-size: 1.5em; }
+    .logout-btn { background: #ff6b00; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+    .logout-btn:hover { background: #e65c00; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: center; }
+    .card h3 { color: #ff6b00; margin-bottom: 10px; }
+    .add-member, .member-list, .family-tree { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 30px; }
+    .add-member h2, .member-list h2, .family-tree h2 { color: #ff6b00; margin-bottom: 15px; }
+    .add-member form input, .add-member form select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 6px; }
+    .add-member button { background: #ff6b00; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+    .add-member button:hover { background: #e65c00; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #ff6b00; color: #fff; }
+    tr:nth-child(even) { background: #f2f2f2; }
+
+    /* === New Family Tree Styles === */
+    .tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+      margin-top: 20px;
+    }
+    .tree-level {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 40px;
+    }
+    .tree-node {
+      border: 2px solid #ff6b00;
+      border-radius: 10px;
+      padding: 10px 15px;
+      background: #fff5ef;
+      text-align: center;
+      min-width: 140px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .tree-node p {
+      margin: 4px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sidebar">
+    <div>
+      <h2>Apna Parivar</h2>
+      <ul>
+        <li class="active"><a href="#">Dashboard</a></li>
+        <li><a href="#add-member-section">Add Member</a></li>
+        <li><a href="#member-list-section">Members List</a></li>
+        <li><a href="#family-tree-section">Family Tree</a></li>
+      </ul>
+    </div>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h1>Admin Dashboard</h1>
+      <span id="adminName"></span>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Total Members</h3>
+        <p id="memberCount">0</p>
+      </div>
+    </div>
+
+    <div class="add-member" id="add-member-section">
+      <h2>Add Family Member</h2>
+      <form id="addMemberForm">
+        <input type="text" id="memberName" placeholder="Full Name" required />
+        <input type="email" id="memberEmail" placeholder="Gmail ID" required />
+        <input type="text" id="memberRelation" placeholder="Relation (e.g., Father, Mother, Son, Daughter, Grandfather)" required />
+        <select id="memberGender" required>
+          <option value="">Select Gender</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+        <button type="submit">Add Member</button>
+      </form>
+    </div>
+
+    <div class="member-list" id="member-list-section">
+      <h2>Family Members</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Gmail</th>
+            <th>Relation</th>
+            <th>Gender</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="membersTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="family-tree" id="family-tree-section">
+      <h2>Family Tree</h2>
+      <div id="treeContainer" class="tree"></div>
+    </div>
+  </div>
+
+  <script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCN2hYYYGj92dj9AVgioCU2Q7DfjkAov3E",
+    authDomain: "apna-parivar-e36b6.firebaseapp.com",
+    projectId: "apna-parivar-e36b6",
+    storageBucket: "apna-parivar-e36b6.firebasestorage.app",
+    messagingSenderId: "391965343885",
+    appId: "1:391965343885:web:35538f74afe72fa674e2c4",
+    measurementId: "G-HB0HP4VQWS"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  const adminNameEl = document.getElementById('adminName');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const addMemberForm = document.getElementById('addMemberForm');
+  const membersTableBody = document.getElementById('membersTableBody');
+  const memberCountEl = document.getElementById('memberCount');
+  const treeContainer = document.getElementById('treeContainer');
+
+  let familyId = null;
+  let membersUnsubscribe = null;
+
+  auth.onAuthStateChanged(async (user) => {
+    if (membersUnsubscribe) { membersUnsubscribe(); membersUnsubscribe = null; }
+    if (!user) {
+      window.location.href = 'signup.html';
+      return;
+    }
+
+    adminNameEl.textContent = user.displayName || user.email;
+
+    try {
+      const userRef = db.collection('users').doc(user.email);
+      const userSnap = await userRef.get();
+
+      if (!userSnap.exists) {
+        const fallbackFamilyId = user.email;
+        await userRef.set({
+          name: user.displayName || user.email,
+          role: 'admin',
+          familyId: fallbackFamilyId,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        familyId = fallbackFamilyId;
+      } else {
+        const data = userSnap.data();
+        familyId = data.familyId || user.email;
+        await userRef.set({ familyId }, { merge: true });
+      }
+
+      startMembersListener(familyId);
+    } catch (err) {
+      console.error('Error loading user:', err);
+      alert('Unable to load your account.');
+    }
+  });
+
+  addMemberForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('memberName').value.trim();
+    const email = document.getElementById('memberEmail').value.trim();
+    const relation = document.getElementById('memberRelation').value.trim();
+    const gender = document.getElementById('memberGender').value;
+
+    if (!familyId) return alert('Family ID not loaded.');
+    if (!name || !relation) return alert('Enter name & relation.');
+
+    try {
+      const btn = addMemberForm.querySelector('button');
+      btn.disabled = true;
+      btn.textContent = 'Adding...';
+
+      await db.collection('families').doc(familyId).collection('members').add({
+        name, email, relation, gender,
+        addedBy: auth.currentUser?.email || null,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      addMemberForm.reset();
+      btn.disabled = false;
+      btn.textContent = 'Add Member';
+    } catch (err) {
+      console.error('Error adding:', err);
+      alert('Add failed.');
+    }
+  });
+
+  function startMembersListener(famId) {
+    if (membersUnsubscribe) membersUnsubscribe();
+    if (!famId) return;
+
+    const q = db.collection('families').doc(famId).collection('members').orderBy('createdAt', 'asc');
+    membersUnsubscribe = q.onSnapshot(snapshot => {
+      membersTableBody.innerHTML = '';
+      treeContainer.innerHTML = '';
+      const docs = [];
+      snapshot.forEach(doc => docs.push({ id: doc.id, ...doc.data() }));
+
+      docs.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(m.name)}</td>
+          <td>${escapeHtml(m.email || '')}</td>
+          <td>${escapeHtml(m.relation || '')}</td>
+          <td>${escapeHtml(m.gender || '')}</td>
+          <td>
+            <button class="action-btn edit-btn" data-id="${m.id}">✏️ Edit</button>
+            <button class="action-btn delete-btn" data-id="${m.id}">🗑️ Delete</button>
+          </td>
+        `;
+        membersTableBody.appendChild(tr);
+      });
+
+      memberCountEl.textContent = snapshot.size;
+
+      // New tree render function
+      buildFamilyTree(docs);
+
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.onclick = () => editMember(famId, btn.dataset.id);
+      });
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.onclick = () => deleteMember(famId, btn.dataset.id);
+      });
+    });
+  }
+
+  async function editMember(famId, id) {
+    const docRef = db.collection('families').doc(famId).collection('members').doc(id);
+    const snap = await docRef.get();
+    if (!snap.exists) return alert('Member not found.');
+    const m = snap.data();
+    const newName = prompt('Edit name:', m.name);
+    if (!newName) return;
+    const newRelation = prompt('Edit relation:', m.relation);
+    if (!newRelation) return;
+    const newGender = prompt('Edit gender:', m.gender);
+    await docRef.update({ name: newName, relation: newRelation, gender: newGender });
+  }
+
+  async function deleteMember(famId, id) {
+    if (!confirm('Delete this member permanently?')) return;
+    await db.collection('families').doc(famId).collection('members').doc(id).delete();
+  }
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    return text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  logoutBtn.addEventListener('click', async () => {
+    await auth.signOut();
+    window.location.href = 'signup.html';
+  });
+
+  // === NEW VERTICAL FAMILY TREE LOGIC ===
+  function buildFamilyTree(docs) {
+    treeContainer.innerHTML = '';
+
+    const generations = {
+      grandparents: [],
+      parents: [],
+      children: [],
+      others: []
+    };
+
+    docs.forEach(m => {
+      const rel = (m.relation || '').toLowerCase();
+      if (rel.includes('grand')) generations.grandparents.push(m);
+      else if (rel.includes('father') || rel.includes('mother')) generations.parents.push(m);
+      else if (rel.includes('son') || rel.includes('daughter') || rel.includes('child')) generations.children.push(m);
+      else generations.others.push(m);
+    });
+
+    function createLevel(members) {
+      const levelDiv = document.createElement('div');
+      levelDiv.className = 'tree-level';
+      members.forEach(m => {
+        const node = document.createElement('div');
+        node.className = 'tree-node';
+        node.innerHTML = `
+          <p><b>${escapeHtml(m.name)}</b></p>
+          <p>${escapeHtml(m.relation || '')}</p>
+          <p>${escapeHtml(m.gender || '')}</p>
+          <p style="font-size:12px;color:#333;">${escapeHtml(m.email || '')}</p>
+        `;
+        levelDiv.appendChild(node);
+      });
+      return levelDiv;
+    }
+
+    if (generations.grandparents.length) treeContainer.appendChild(createLevel(generations.grandparents));
+    if (generations.parents.length) treeContainer.appendChild(createLevel(generations.parents));
+    if (generations.children.length) treeContainer.appendChild(createLevel(generations.children));
+    if (generations.others.length) treeContainer.appendChild(createLevel(generations.others));
+  }
+  </script>
+</body>
+</html>

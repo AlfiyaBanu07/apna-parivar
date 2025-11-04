@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Send Renewal Reminders | Apna Parivar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard-body">
+  <header>
+    <h1>🔔 Renewal Reminder Center</h1>
+    <a href="superadmin-dashboard.html" class="btn-primary">⬅ Back to Dashboard</a>
+  </header>
+
+  <section class="card">
+    <h3>📬 Send Reminder</h3>
+    <p>Select a family and preview the reminder message.</p>
+
+    <div class="action-group">
+      <select id="familySelect" class="input-field">
+        <option value="">-- Select Family --</option>
+        <option value="Sharma Family">Sharma Family</option>
+        <option value="Kumar Family">Kumar Family</option>
+        <option value="Reddy Family">Reddy Family</option>
+      </select>
+      <button id="previewBtn" class="btn-primary">Preview Message</button>
+    </div>
+
+    <div id="reminderPreview" class="card hidden">
+      <h4>📄 Reminder Preview</h4>
+      <p id="previewMessage"></p>
+      <button id="sendBtn" class="btn-warning">Send Reminder</button>
+    </div>
+  </section>
+
+  <script>
+    const previewBtn = document.getElementById('previewBtn');
+    const reminderPreview = document.getElementById('reminderPreview');
+    const previewMessage = document.getElementById('previewMessage');
+    const sendBtn = document.getElementById('sendBtn');
+    const familySelect = document.getElementById('familySelect');
+
+    previewBtn.addEventListener('click', () => {
+      const family = familySelect.value;
+      if (!family) {
+        alert('Please select a family first.');
+        return;
+      }
+      const msg = `Dear ${family}, your Apna Parivar membership renewal is due soon. Please complete the payment to continue enjoying community benefits.`;
+      previewMessage.textContent = msg;
+      reminderPreview.classList.remove('hidden');
+    });
+
+    sendBtn.addEventListener('click', () => {
+      alert('✅ Reminder sent successfully!');
+      familySelect.value = "";
+      reminderPreview.classList.add('hidden');
+    });
+  </script>
+
+  <style>
+    .hidden { display: none; }
+  </style>
+</body>
+</html>

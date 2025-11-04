@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuperAdmin Dashboard | Apna Parivar</title>
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box;font-family:"Poppins",sans-serif;}
+    body {background:linear-gradient(180deg,#fff3eb 0%,#ffd7b5 100%);color:#4b3d35;min-height:100vh;}
+    header {background:linear-gradient(90deg,#ff8c42,#ff5e00);color:#fff;text-align:center;padding:1.5rem;box-shadow:0 3px 12px rgba(255,94,0,0.25);}
+    header h1 {font-size:1.8rem;font-weight:600;}
+    .container {padding:2rem 3rem;}
+    .card {background:#fff;border-radius:14px;padding:1.5rem 2rem;box-shadow:0 6px 16px rgba(255,112,67,0.15);margin-bottom:2rem;}
+    .card h3 {color:#e85a2c;margin-bottom:0.5rem;}
+    .input-field {padding:0.6rem 1rem;border-radius:8px;border:1px solid #ffbc8b;font-size:0.95rem;}
+    .btn {border:none;border-radius:8px;padding:0.6rem 1.2rem;color:#fff;cursor:pointer;font-weight:500;}
+    .btn-primary {background:linear-gradient(135deg,#ff8c42,#ff5e00);}
+    .btn-danger {background:#e74c3c;}
+    .btn-warning {background:#f39c12;}
+    .btn:hover {opacity:0.9;}
+    table {width:100%;border-collapse:collapse;margin-top:1rem;}
+    th,td {border:1px solid #f0d7c2;padding:0.8rem;text-align:left;}
+    th {background:#fff4ea;color:#e85a2c;}
+    tr:nth-child(even){background:#fffaf6;}
+    tr:hover{background:#fff0e3;}
+    #paymentRecords {display:none;margin-top:1rem;}
+    .logout-btn {background:linear-gradient(135deg,#ff7043,#ff3d00);padding:0.8rem 1.6rem;color:#fff;border:none;border-radius:8px;font-weight:500;cursor:pointer;margin-top:2rem;}
+  </style>
+</head>
+<body>
+<header><h1>👑 SuperAdmin Dashboard</h1></header>
+<div class="container">
+  <section class="card">
+    <h3>🏠 Family Overview</h3>
+    <div>
+      <input id="familyName" class="input-field" placeholder="Family Name">
+      <input id="familyAdmin" class="input-field" placeholder="Admin Name">
+      <button id="addFamilyBtn" class="btn btn-primary">Add Family</button>
+    </div>
+    <table>
+      <thead><tr><th>Family</th><th>Admin</th><th>Date</th><th>Payment</th><th>Action</th></tr></thead>
+      <tbody id="familyTable"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h3>🧑‍💼 Manage Admins</h3>
+    <div>
+      <input id="adminEmail" class="input-field" placeholder="Admin Email">
+      <button id="addAdminBtn" class="btn btn-primary">Add Admin</button>
+    </div>
+    <table>
+      <thead><tr><th>Email</th><th>Date</th><th>Action</th></tr></thead>
+      <tbody id="adminTable"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h3>💰 Payment Management</h3>
+    <button id="view-payments" class="btn btn-primary">View Payment Records</button>
+    <button id="renewal-reminder" class="btn btn-warning">Send Renewal Reminder</button>
+    <button id="paymentBtn" class="btn btn-primary">Payment Updation</button>
+    <div id="paymentRecords">
+      <table>
+        <thead><tr><th>Family</th><th>Admin</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="paymentTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <button id="logoutBtn" class="logout-btn">Logout</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCN2hYYYGj92dj9AVgioCU2Q7DfjkAov3E",
+    authDomain: "apna-parivar-e36b6.firebaseapp.com",
+    projectId: "apna-parivar-e36b6",
+    storageBucket: "apna-parivar-e36b6.firebasestorage.app",
+    messagingSenderId: "391965343885",
+    appId: "1:391965343885:web:35538f74afe72fa674e2c4"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const familyTable=document.getElementById("familyTable");
+  const adminTable=document.getElementById("adminTable");
+  const paymentTable=document.getElementById("paymentTable");
+  const paymentRecords=document.getElementById("paymentRecords");
+
+  async function loadFamilies(){
+    familyTable.innerHTML="";
+    const q=await getDocs(collection(db,"families"));
+    q.forEach(d=>{
+      const f=d.data();
+      familyTable.innerHTML+=`
+        <tr>
+          <td>${f.name}</td><td>${f.admin}</td><td>${f.date}</td>
+          <td>${f.payment}</td>
+          <td>
+            <button class='btn btn-warning' onclick="togglePayment('${d.id}','${f.payment}')">Toggle</button>
+            <button class='btn btn-danger' onclick="removeFamily('${d.id}')">Del</button>
+          </td>
+        </tr>`;
+    });
+  }
+
+  async function loadAdmins(){
+    adminTable.innerHTML="";
+    const q=await getDocs(collection(db,"admins"));
+    q.forEach(d=>{
+      const a=d.data();
+      adminTable.innerHTML+=`
+        <tr>
+          <td>${a.email}</td><td>${a.date}</td>
+          <td><button class='btn btn-danger' onclick="removeAdmin('${d.id}')">Remove</button></td>
+        </tr>`;
+    });
+  }
+
+  document.getElementById("addFamilyBtn").addEventListener("click",async()=>{
+    const name=document.getElementById("familyName").value.trim();
+    const admin=document.getElementById("familyAdmin").value.trim();
+    if(!name||!admin)return alert("Enter both fields!");
+    await addDoc(collection(db,"families"),{name,admin,date:new Date().toLocaleDateString(),payment:"Free (1st Year)"});
+    alert("Family Added!");loadFamilies();
+  });
+
+  document.getElementById("addAdminBtn").addEventListener("click",async()=>{
+    const email=document.getElementById("adminEmail").value.trim();
+    if(!email)return alert("Enter email!");
+    await addDoc(collection(db,"admins"),{email,date:new Date().toLocaleDateString()});
+    alert("Admin Added!");loadAdmins();
+  });
+
+  window.removeFamily=async(id)=>{await deleteDoc(doc(db,"families",id));loadFamilies();};
+  window.removeAdmin=async(id)=>{await deleteDoc(doc(db,"admins",id));loadAdmins();};
+  window.togglePayment=async(id,cur)=>{
+    const newStat=cur==="Paid"?"Free (1st Year)":"Paid";
+    await updateDoc(doc(db,"families",id),{payment:newStat});
+    loadFamilies();
+  }
+
+  document.getElementById("view-payments").addEventListener("click",async()=>{
+    paymentRecords.style.display=paymentRecords.style.display==="block"?"none":"block";
+    paymentTable.innerHTML="";
+    const q=await getDocs(collection(db,"families"));
+    q.forEach(d=>{
+      const f=d.data();
+      if(f.payment==="Paid")
+        paymentTable.innerHTML+=`<tr><td>${f.name}</td><td>${f.admin}</td><td>${f.date}</td><td>${f.payment}</td></tr>`;
+    });
+  });
+
+  document.getElementById("renewal-reminder").addEventListener("click",async()=>{
+    alert("Renewal reminder sent!");
+    await addDoc(collection(db,"notifications"),{message:"Renewal reminder sent",date:new Date().toISOString()});
+  });
+
+  document.getElementById("paymentBtn").addEventListener("click",()=>window.location.href="payment.html");
+  loadFamilies();loadAdmins();
+
+  document.getElementById("logoutBtn").addEventListener("click",()=>window.location.href="signup.html");
+  loadFamilies();loadAdmins();
+</script>
+</body>
+</html>

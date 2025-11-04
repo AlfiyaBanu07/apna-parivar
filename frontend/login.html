@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Apna Parivar</title>
+  <style>
+    /* ===== Global Styles ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #fffaf3, #ffe8d6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+    }
+
+    /* ===== Login Box ===== */
+    .login-container {
+      background: #fffdf9;
+      padding: 60px 50px;
+      border-radius: 30px;
+      box-shadow: 0 12px 35px rgba(255, 125, 50, 0.25);
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      animation: fadeInUp 1s ease;
+      transition: all 0.3s ease;
+    }
+
+    .login-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(255, 100, 40, 0.3);
+    }
+
+    h1 {
+      color: #ff6f3c;
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    p {
+      color: #444;
+      font-size: 1.1rem;
+      margin-bottom: 25px;
+    }
+
+    /* ===== Button ===== */
+    .google-btn {
+      background: linear-gradient(135deg, #ff7b54, #ff3d00);
+      color: white;
+      font-size: 18px;
+      border: none;
+      border-radius: 15px;
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: 0.3s;
+      width: 100%;
+      box-shadow: 0 6px 15px rgba(255, 61, 0, 0.3);
+      font-weight: 600;
+    }
+
+    .google-btn:hover {
+      background: linear-gradient(135deg, #ff5722, #ff7b54);
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(255, 61, 0, 0.4);
+    }
+
+    /* ===== Status Text ===== */
+    #loginStatus {
+      margin-top: 18px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    /* ===== Switch Link ===== */
+    .switch-link {
+      margin-top: 25px;
+      font-size: 15px;
+      color: #555;
+    }
+
+    .switch-link a {
+      color: #ff6f3c;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .switch-link a:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== Animation ===== */
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .login-container {
+        padding: 40px 25px;
+        max-width: 90%;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .google-btn {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-container">
+    <h1>👨‍👩‍👧‍👦 Apna Parivar Login</h1>
+    <p>Welcome back! Sign in to continue.</p>
+
+    <button id="googleLogin" class="google-btn">Sign in with Google</button>
+    <p id="loginStatus"></p>
+
+    <p class="switch-link">New here? <a href="signup.html">Create an account</a></p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js";
+
+    // ===== Firebase Config =====
+   const firebaseConfig = {
+  apiKey: "AIzaSyCN2hYYYGj92dj9AVgioCU2Q7DfjkAov3E",
+  authDomain: "apna-parivar-e36b6.firebaseapp.com",
+  projectId: "apna-parivar-e36b6",
+  storageBucket: "apna-parivar-e36b6.firebasestorage.app",
+  messagingSenderId: "391965343885",
+  appId: "1:391965343885:web:35538f74afe72fa674e2c4",
+  measurementId: "G-HB0HP4VQWS"
+};
+
+
+    // ===== Initialize Firebase =====
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const googleBtn = document.getElementById("googleLogin");
+    const statusText = document.getElementById("loginStatus");
+
+    // ===== Google Sign-In =====
+    googleBtn.addEventListener("click", async () => {
+      try {
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        statusText.textContent = "Signing in...";
+
+        const userRef = doc(db, "users", user.email);
+        const snap = await getDoc(userRef);
+
+        if (!snap.exists()) {
+          await setDoc(userRef, {
+            name: user.displayName,
+            email: user.email,
+            role: "viewer",
+            createdAt: new Date().toISOString(),
+          });
+        }
+
+        redirectUser(user.email);
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = "⚠️ Login failed. Try again.";
+      }
+    });
+
+    // ===== Redirect if Already Logged In =====
+    onAuthStateChanged(auth, (user) => {
+      if (user) redirectUser(user.email);
+    });
+
+    // ===== Redirect Based on Role =====
+    async function redirectUser(email) {
+      const userRef = doc(db, "users", email);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) return;
+      const role = (snap.data().role || "viewer").toLowerCase();
+
+      if (role === "superadmin") {
+        window.location.href = "superadmin-dashboard.html";
+      } else if (role === "admin") {
+        window.location.href = "admin-dashboard.html";
+      } else {
+        window.location.href = "viewer-dashboard.html";
+      }
+    }
+  </script>
+</body>
+</html>
